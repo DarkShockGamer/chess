@@ -74,6 +74,13 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 .start{width:100%;margin-top:14px;padding:14px;border-radius:12px;border:0;background:var(--accent);color:#12141a;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .note{margin:10px 0 0;font-size:12px;color:var(--mute);line-height:1.4}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.acc div{background:#232734;border-radius:10px;padding:8px 12px}.acc b{display:block;font-size:22px}.acc small{color:var(--mute);font-size:12px}
+#evg{width:100%;height:56px;display:block;border-radius:8px;background:#232734;cursor:pointer;margin-bottom:10px}
+.cnts{display:grid;grid-template-columns:1fr auto auto;gap:3px 16px;font-size:13px;margin-bottom:10px}.cnts i{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+#anProg{color:var(--mute);font-size:14px}
+#cmt{font-size:14px;line-height:1.45;background:#232734;border-radius:10px;padding:10px 12px}#cmt b{display:block;margin-bottom:2px}
+.bdg{position:absolute;top:2px;right:2px;min-width:20px;height:20px;border-radius:10px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#12141a;z-index:3;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#moves span.c-inacc{color:#f2c14e}#moves span.c-mistake{color:#ff9f43}#moves span.c-blunder{color:#ff5c5c}#moves span.cur{color:#12141a}
 </style>
 </head>
 <body>
@@ -88,6 +95,7 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 <div class="card" id="cSetup"><h2>Choose your opponent</h2><div class="bots" id="bots"></div><p class="note">Ratings are estimates, tuned by search depth and bot-vs-bot tests. Top bots are limited by browser speed.</p>
 <div class="seg" id="side"><button data-c="w" class="on">Play white</button><button data-c="b">Play black</button></div><div class="seg"><select id="tc" aria-label="Time control"><option value="0">No clock</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></div><button class="start" id="startBtn">Start game</button></div>
 <div class="card" id="cStatus"><div id="status">Your move</div><div id="sub"></div></div>
+<div class="card" id="cRev" hidden><h2>Game review</h2><div id="anProg"></div><div id="anBody" hidden><div class="acc"><div><b id="accMe"></b><small>Your accuracy</small></div><div><b id="accBot"></b><small id="accBotN"></small></div></div><svg id="evg" viewBox="0 0 200 50" preserveAspectRatio="none" aria-label="Evaluation graph"></svg><div class="cnts" id="cnts"></div><div id="cmt"></div><p class="note">Analysis uses the built-in engine, searching a few moves ahead, so it is best at spotting tactics.</p></div></div>
 <div class="card" id="cMoves"><h2>Moves</h2><div class="nav"><button data-n="-999" aria-label="First move">⏮</button><button data-n="-1" aria-label="Previous move">◀</button><button data-n="1" aria-label="Next move">▶</button><button data-n="999" aria-label="Latest move">⏭</button></div><div id="moves"></div></div>
 <div class="btns" id="cBtns"><button class="go" id="newBtn">New game</button><button id="undoBtn">Undo move</button><button id="hintBtn">Hint</button><button id="flipBtn">Flip board</button><button id="resBtn">Resign</button><button id="pgnBtn">Copy PGN</button><button id="sndBtn">Sound on</button></div>
 </aside>
@@ -100,39 +108,39 @@ const V={p:100,n:320,b:330,r:500,q:900,k:0},GL={p:'♟︎',n:'♞︎',b:'♝︎'
 const $=id=>document.getElementById(id);
 
 function evalPos(){
-  let s=0;const B=G.board();
+  let s=0;const B=EN.board();
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=B[r][f];if(!p)continue;
     const cen=7-(Math.abs(3.5-r)+Math.abs(3.5-f)),sg=p.color==='w'?1:-1;
     let v=V[p.type];
     if(p.type==='p')v+=(p.color==='w'?6-r:r-1)*8+cen*2;
     else if(p.type==='n'||p.type==='b')v+=cen*5;
     else if(p.type==='q')v+=cen*1;
-    else if(p.type==='k')v+=(G.history().length<60?-cen*4:cen*6);
+    else if(p.type==='k')v+=(EN.history().length<60?-cen*4:cen*6);
     s+=sg*v;}
-  return G.turn()==='w'?s:-s;
+  return EN.turn()==='w'?s:-s;
 }
 let deadline=0;
 function order(ms){return ms.sort((a,b)=>((b.captured?V[b.captured]*10-V[b.piece]:0)+(b.promotion?800:0))-((a.captured?V[a.captured]*10-V[a.piece]:0)+(a.promotion?800:0)));}
 function nega(d,a,b,ply){
   if(Date.now()>deadline)throw 0;
-  if(G.in_checkmate())return -99000+ply;
-  if(G.in_draw()||G.in_stalemate())return 0;
+  if(EN.in_checkmate())return -99000+ply;
+  if(EN.in_draw()||EN.in_stalemate())return 0;
   if(d===0)return evalPos();
   let best=-1e9;
-  for(const m of order(G.moves({verbose:true}))){
-    G.move(m);let v;try{v=-nega(d-1,-b,-a,ply+1)}catch(e){G.undo();throw e}G.undo();
+  for(const m of order(EN.moves({verbose:true}))){
+    EN.move(m);let v;try{v=-nega(d-1,-b,-a,ply+1)}catch(e){EN.undo();throw e}EN.undo();
     if(v>best)best=v;if(best>a)a=best;if(a>=b)break;}
   return best;
 }
 function pick(L=lv){
-  const ms=G.moves({verbose:true});
+  const ms=EN.moves({verbose:true});
   if(Math.random()<L.r)return ms[Math.random()*ms.length|0];
   deadline=Date.now()+L.t;let bestMove=ms[0];
   for(let d=1;d<=L.d;d++){
     let bm=null,ba=-1e9;
     try{
-      for(const m of order(G.moves({verbose:true}))){
-        G.move(m);let v;try{v=-nega(d-1,-1e9,1e9,1)}catch(e){G.undo();throw e}G.undo();
+      for(const m of order(EN.moves({verbose:true}))){
+        EN.move(m);let v;try{v=-nega(d-1,-1e9,1e9,1)}catch(e){EN.undo();throw e}EN.undo();
         v+=(Math.random()-.5)*2*L.z;
         if(v>ba){ba=v;bm=m;}}
       bestMove=bm;
@@ -142,7 +150,7 @@ function pick(L=lv){
 }
 
 const ST={p:1,n:3,b:3,r:5,q:9},S0={p:8,n:2,b:2,r:2,q:1};
-let arrows=[],marks=[],rd=null,phase='setup',view=null,result=null,hintMv=null,tc=0,clk={w:0,b:0},tick=Date.now(),mute=false,pend=null,gid=0,AC;
+let EN=G,an=null,anRun=false,arrows=[],marks=[],rd=null,phase='setup',view=null,result=null,hintMv=null,tc=0,clk={w:0,b:0},tick=Date.now(),mute=false,pend=null,gid=0,AC;
 function snap(){const h=G.history({verbose:true});if(view===null)return{T:G,h,m:null};const T=new Chess();for(let i=0;i<view;i++)T.move(h[i]);return{T,h,m:h[view-1]||null}}
 function fmt(ms){const s=Math.ceil(Math.max(0,ms)/1000);return(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function clocks(){const on=tc>0;['Top','Bot'].forEach(k=>{const c=(k==='Top')===flip?'w':'b',e=$('clk'+k);e.style.display=on?'':'none';e.textContent=fmt(clk[c]);e.closest('.player').classList.toggle('low',on&&!result&&clk[c]<20000)})}
@@ -174,12 +182,13 @@ function render(){
   $('topName').textContent=nm(tcol);$('botName').textContent=nm(bcol);
   $('pTop').classList.toggle('act',phase==='play'&&!result&&G.turn()===tcol);$('pBot').classList.toggle('act',phase==='play'&&!result&&G.turn()===bcol);
   const mv=$('moves');mv.innerHTML='';const cur=view===null?h.length:view;
-  const cell=j=>h[j]?`<span data-p="${j+1}"${cur===j+1?' class="cur"':''}>${h[j].san}</span>`:'<span></span>';
+  const cell=j=>h[j]?`<span data-p="${j+1}" class="${cur===j+1?'cur':''}${an&&an.cls[j]?' c-'+an.cls[j]:''}">${h[j].san}</span>`:'<span></span>';
   for(let i=0;i<h.length;i+=2)mv.insertAdjacentHTML('beforeend',`<i>${i/2+1}.</i>${cell(i)}${cell(i+1)}`);
   const cs=mv.querySelector('.cur');mv.scrollTop=cs?cs.offsetTop-mv.offsetTop-mv.clientHeight/2:mv.scrollHeight;
+  if(an&&phase==='over'&&cur>0){const k=an.cls[cur-1],bd=document.createElement('span'),q=el.querySelector(`[data-sq=${h[cur-1].to}]`);bd.className='bdg';bd.style.background=CLC[k];bd.textContent=SYM[k];if(q)q.appendChild(bd)}
   $('status').textContent=result||(view!==null?'Reviewing move '+view:G.turn()===me?'Your move':lv.n+' is thinking…');
   $('sub').textContent=!result&&T.in_check()?'Check':view!==null?'Press ⏭ to return to the game':'';
-  clocks();drawOv();
+  clocks();drawOv();drawRev();
 }
 function kingSq(T,c){const B=T.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=B[r][f];if(p&&p.type==='k'&&p.color===c)return'abcdefgh'[f]+(8-r)}}
 function beep(k){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
@@ -244,7 +253,7 @@ function ui(){const p=phase;
   $('cSetup').hidden=p!=='setup';['cStatus','cMoves','cBtns'].forEach(i=>$(i).hidden=p==='setup');
   $('newBtn').hidden=p!=='over';['undoBtn','hintBtn','resBtn'].forEach(i=>$(i).hidden=p!=='play')}
 function preview(){flip=me==='b';clk={w:tc*60000,b:tc*60000};ui();render()}
-function reset(){arrows=[];marks=[];gid++;G.reset();sel=null;targets=[];last=null;over=false;busy=false;result=null;view=null;hintMv=null;pend=null;
+function reset(){arrows=[];marks=[];an=null;anRun=false;gid++;G.reset();sel=null;targets=[];last=null;over=false;busy=false;result=null;view=null;hintMv=null;pend=null;
   ['ovEnd','ovPromo'].forEach(i=>$(i).classList.remove('on'));$('think').textContent=''}
 function newGame(){reset();phase='setup';preview()}
 function startGame(){reset();G.header('Event','Checkmate vs bot','White',me==='w'?'You':lv.n+' ('+lv.e+')','Black',me==='b'?'You':lv.n+' ('+lv.e+')');
@@ -263,7 +272,7 @@ $('pgnBtn').onclick=()=>{const t=G.pgn(),b=$('pgnBtn'),done=()=>{b.textContent='
   try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}};
 $('sndBtn').onclick=()=>{mute=!mute;$('sndBtn').textContent=mute?'Sound off':'Sound on'};
 $('tc').onchange=()=>{tc=+$('tc').value;preview()};$('startBtn').onclick=startGame;
-$('ovNew').onclick=newGame;$('ovX').onclick=()=>$('ovEnd').classList.remove('on');
+$('ovNew').onclick=newGame;$('ovX').onclick=analyze;
 $('pp').onclick=e=>{const b=e.target.closest('button');if(!b||!pend)return;const p=pend;pend=null;$('ovPromo').classList.remove('on');doMove(p.from,p.to,p.anim,b.dataset.t)};
 $('ovPromo').onclick=e=>{if(e.target.id==='ovPromo'){pend=null;$('ovPromo').classList.remove('on');render()}};
 function nav(d){const n=G.history().length,c=view===null?n:view,x=Math.max(0,Math.min(n,c+d));view=x===n?null:x;sel=null;targets=[];render()}
@@ -275,13 +284,13 @@ setInterval(()=>{const n=Date.now(),dt=n-tick;tick=n;if(!tc||over||!G.history().
 function drawOv(prev){
   const xy=n=>{const f='abcdefgh'.indexOf(n[0]),r=8-n[1];return[(flip?7-f:f)+.5,(flip?7-r:r)+.5]};let o='';
   marks.forEach(n=>{const[x,y]=xy(n);o+=`<rect x="${x-.5}" y="${y-.5}" width="1" height="1" fill="#ff4d4d" opacity=".55"/>`});
-  (prev?arrows.concat([prev]):arrows).forEach(a=>{
+  arrows.concat(prev?[prev]:[],revA()).forEach(a=>{
     const[x1,y1]=xy(a.from),[x2,y2]=xy(a.to),dx=x2-x1,dy=y2-y1,k=Math.abs(dx)*Math.abs(dy)===2;
     let cx=x2,cy=y2,ux,uy;
     if(k){if(Math.abs(dx)===2){cx=x2;cy=y1}else{cx=x1;cy=y2}ux=Math.sign(x2-cx);uy=Math.sign(y2-cy)}
     else{const L=Math.hypot(dx,dy);ux=dx/L;uy=dy/L}
     const sx=k?Math.sign(cx-x1):ux,sy=k?Math.sign(cy-y1):uy,hx=x2-ux*.34,hy=y2-uy*.34;
-    o+=`<g fill="#3ec5b0" stroke="#3ec5b0" opacity=".8"><polyline fill="none" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round" points="${x1+sx*.2},${y1+sy*.2} ${k?cx+','+cy+' ':''}${hx},${hy}"/><polygon stroke="none" points="${x2},${y2} ${hx-uy*.24},${hy+ux*.24} ${hx+uy*.24},${hy-ux*.24}"/></g>`});
+    o+=`<g fill="${a.c||'#3ec5b0'}" stroke="${a.c||'#3ec5b0'}" opacity=".8"><polyline fill="none" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round" points="${x1+sx*.2},${y1+sy*.2} ${k?cx+','+cy+' ':''}${hx},${hy}"/><polygon stroke="none" points="${x2},${y2} ${hx-uy*.24},${hy+ux*.24} ${hx+uy*.24},${hy-ux*.24}"/></g>`});
   $('arr').innerHTML=o}
 const sqAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),q=el&&el.closest('.sq');return q?q.dataset.sq:null};
 $('board').addEventListener('contextmenu',e=>e.preventDefault());
@@ -295,6 +304,52 @@ document.addEventListener('pointerup',e=>{
   if(n===f){const i=marks.indexOf(f);i<0?marks.push(f):marks.splice(i,1)}
   else{const i=arrows.findIndex(a=>a.from===f&&a.to===n);i<0?arrows.push({from:f,to:n}):arrows.splice(i,1)}
   drawOv()});
+const PN={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'},SYM={best:'★',good:'✓',inacc:'?!',mistake:'?',blunder:'??'},
+CLC={best:'#6bd96b',good:'#9fb3ff',inacc:'#f2c14e',mistake:'#ff9f43',blunder:'#ff5c5c'},
+CL=[['best','Best'],['good','Good'],['inacc','Inaccuracy'],['mistake','Mistake'],['blunder','Blunder']];
+function search(T,d,ms){
+  if(T.game_over())return{m:null,v:T.in_checkmate()?-99000:0};
+  EN=T;deadline=Date.now()+ms;let m0=null,v0=0;
+  try{for(let k=1;k<=d;k++){let bm=null,bv=-1e9;for(const m of order(T.moves({verbose:true}))){T.move(m);let v;try{v=-nega(k-1,-1e9,-bv,1)}catch(e){T.undo();throw e}T.undo();if(v>bv){bv=v;bm=m}}m0=bm;v0=bv}}catch(e){}
+  EN=G;return{m:m0,v:v0}}
+function why(j,k,r,h){const m=h[j],b=r[j].m,o=r[j+1].m;
+  if(k==='best')return m.captured?`The engine's top choice. It wins a ${PN[m.captured]}.`:'The engine agrees with this move.';
+  if(k==='good')return'A solid move.'+(b?` ${b.san} was slightly stronger.`:'');
+  let t;
+  if(r[j].v>=90000)t=`Missed checkmate with ${b.san}.`;
+  else if(r[j+1].v>=90000)t='Allows checkmate.';
+  else if(o&&o.captured&&!(m.captured&&ST[m.captured]>=ST[o.captured]))t=`Allows ${o.san}, winning a ${PN[o.captured]}.`;
+  else if(b.captured&&!m.captured)t=`Missed a chance to win a ${PN[b.captured]} with ${b.san}.`;
+  else t=`${b.san} was stronger.`;
+  return t+(t.includes(b.san)?'':` Better was ${b.san}.`)}
+function analyze(){
+  $('ovEnd').classList.remove('on');
+  const h=G.history({verbose:true});if(!h.length||an||anRun)return;
+  const g=gid,T=new Chess(),res=[];let i=0;anRun=true;$('anProg').textContent='Analyzing… 0%';render();
+  const step=()=>{if(g!==gid)return;
+    res.push(search(T,3,900));if(i<h.length)T.move(h[i]);i++;
+    if(i<=h.length){$('anProg').textContent='Analyzing… '+Math.round(i/(h.length+1)*100)+'%';setTimeout(step,0)}else doneAn(h,res)};
+  setTimeout(step,40)}
+function doneAn(h,res){const cl=v=>Math.max(-1500,Math.min(1500,v)),L={w:[],b:[]};
+  an={cls:[],best:[],txt:[],ev:res.map((r,i)=>Math.max(-800,Math.min(800,(i%2?-1:1)*r.v))),acc:{},cnt:{w:{},b:{}}};
+  h.forEach((m,j)=>{const b=res[j].m,loss=b&&m.san!==b.san?Math.max(0,cl(res[j].v)+cl(res[j+1].v)):0,
+    k=loss<=10?'best':loss<=40?'good':loss<=90?'inacc':loss<=200?'mistake':'blunder';
+    an.cls.push(k);an.best.push(b);an.txt.push(why(j,k,res,h));L[m.color].push(loss);an.cnt[m.color][k]=(an.cnt[m.color][k]||0)+1});
+  ['w','b'].forEach(c=>{const a=L[c].reduce((x,y)=>x+y,0)/(L[c].length||1);an.acc[c]=Math.round(100*Math.exp(-a/150))});
+  anRun=false;render()}
+function revA(){if(!an||phase!=='over')return[];const c=view===null?G.history().length:view;if(c<1)return[];
+  const b=an.best[c-1];return b&&['inacc','mistake','blunder'].includes(an.cls[c-1])?[{from:b.from,to:b.to,c:'#6bd96b'}]:[]}
+function drawRev(){
+  const show=phase==='over'&&(an||anRun);$('cRev').hidden=!show;if(!show)return;
+  $('anProg').hidden=!anRun;$('anBody').hidden=!an;if(!an)return;
+  const ob=me==='w'?'b':'w',h=G.history({verbose:true}),n=an.ev.length-1,c=view===null?h.length:view;
+  $('accMe').textContent=an.acc[me]+'%';$('accBot').textContent=an.acc[ob]+'%';$('accBotN').textContent=lv.n+"'s accuracy";
+  $('cnts').innerHTML=CL.map(([k,l])=>`<span style="color:${CLC[k]}">● ${l}</span><i>${an.cnt[me][k]||0}</i><i>${an.cnt[ob][k]||0}</i>`).join('');
+  const pts=an.ev.map((v,i)=>`${i/n*200},${25-v/32}`).join(' ');
+  $('evg').innerHTML=`<polygon points="0,50 ${pts} 200,50" fill="#e8eaf2" opacity=".85"/><line x1="0" y1="25" x2="200" y2="25" stroke="#58648a" stroke-width=".6"/><line x1="${c/n*200}" y1="0" x2="${c/n*200}" y2="50" stroke="#8fa2ff" stroke-width="2"/>`;
+  $('cmt').innerHTML=c<1?'Step through the game with ◀ ▶ or click a move. Your move colors show how good each one was.':
+    `<b style="color:${CLC[an.cls[c-1]]}">${h[c-1].color===me?'You':lv.n} played ${h[c-1].san}: ${CL.find(x=>x[0]===an.cls[c-1])[1]}</b>${an.txt[c-1]}`}
+$('evg').onclick=e=>{if(!an)return;const r=e.currentTarget.getBoundingClientRect(),n=an.ev.length-1,p=Math.round((e.clientX-r.left)/r.width*n);view=p>=n?null:p;render()};
 newGame();
 </script>
 </body>
