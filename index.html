@@ -102,7 +102,7 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 </div>
 <script>
 const G=new Chess();
-const LV=[{e:300,n:"Pip",d:1,r:.7,z:400,t:200},{e:600,n:"Juno",d:1,r:.4,z:220,t:200},{e:900,n:"Milo",d:1,r:.16,z:110,t:300},{e:1200,n:"Ada",d:2,r:.08,z:50,t:600},{e:1400,n:"Rex",d:2,r:.02,z:18,t:900},{e:1600,n:"Vera",d:3,r:0,z:8,t:1500},{e:1800,n:"Orion",d:4,r:0,z:3,t:2500},{e:2000,n:"Sage",d:6,r:0,z:0,t:4000}];
+const LV=[{e:300,n:"Pip",d:1,r:.3,z:300,t:300},{e:600,n:"Juno",d:2,r:.1,z:260,t:1000},{e:900,n:"Milo",d:2,r:.03,z:110,t:1000},{e:1200,n:"Ada",d:2,r:0,z:50,t:1000},{e:1400,n:"Rex",d:2,r:0,z:12,t:1200},{e:1600,n:"Vera",d:3,r:0,z:8,t:1500},{e:1800,n:"Orion",d:4,r:0,z:3,t:2500},{e:2000,n:"Sage",d:6,r:0,z:0,t:4000}];
 let lv=LV[3],me='w',flip=false,sel=null,targets=[],busy=false,last=null,over=false;
 const V={p:100,n:320,b:330,r:500,q:900,k:0},GL={p:'♟︎',n:'♞︎',b:'♝︎',r:'♜︎',q:'♛︎',k:'♚︎'};
 const $=id=>document.getElementById(id);
@@ -320,11 +320,10 @@ function rootBest(T,d){let bm=null,bv=-1e9;
 function evalMove(T,m,budget){
   EN=T;QS=true;let out={m:null,bv:0,pv:0};
   try{
-    deadline=Date.now()+budget;
-    for(const d of[1,2,3]){try{const b=rootBest(T,d);let pv=b.v;
+    for(const d of[1,2,3]){try{deadline=Date.now()+(d<3?8000:budget);const b=rootBest(T,d);let pv=b.v;
       if(b.m.san!==m.san){T.move(m);try{pv=-nega(d-1,-1e9,1e9,1,m.captured||m.promotion?1:0)}catch(e){T.undo();throw e}T.undo()}
       out={m:b.m,bv:b.v,pv:Math.min(pv,b.v)}}catch(e){break}}
-    if(out.m&&out.bv-out.pv>50){deadline=Date.now()+900;T.move(m);try{out.o=rootBest(T,2).m}catch(e){}T.undo()}
+    if(out.m&&out.bv-out.pv>50){deadline=Date.now()+2500;T.move(m);try{out.o=rootBest(T,2).m}catch(e){}T.undo()}
   }finally{EN=G;QS=false}
   return out}
 function why(j,k,r,h){const m=h[j],x=r[j],b=x.m,o=x.o;
