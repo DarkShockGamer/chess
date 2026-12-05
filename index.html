@@ -72,6 +72,8 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 .btns .go{grid-column:1/-1}
 [hidden]{display:none!important}
 .start{width:100%;margin-top:14px;padding:14px;border-radius:12px;border:0;background:var(--accent);color:#12141a;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.note{margin:10px 0 0;font-size:12px;color:var(--mute);line-height:1.4}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
 </style>
 </head>
 <body>
@@ -79,11 +81,11 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 <header><h1>Checkmate</h1><span>Play chess against bots from 400 to 2400 Elo</span></header>
 <div class="boardwrap">
 <div class="player" id="pTop"><div class="pl"><span id="topName"></span><div class="lost" id="lostTop"></div></div><div class="pl"><small id="think"></small><span class="clock" id="clkTop"></span></div></div>
-<div class="bw"><div id="board" role="grid" aria-label="Chess board"></div><div class="ov" id="ovEnd"><div class="box"><h3 id="ovT"></h3><p id="ovS"></p><button id="ovNew">New game</button><button class="alt" id="ovX">Review game</button></div></div><div class="ov" id="ovPromo"><div class="box"><p>Promote to</p><div class="pp" id="pp"></div></div></div></div>
+<div class="bw"><div id="board" role="grid" aria-label="Chess board"></div><svg class="arrows" id="arr" viewBox="0 0 8 8"></svg><div class="ov" id="ovEnd"><div class="box"><h3 id="ovT"></h3><p id="ovS"></p><button id="ovNew">New game</button><button class="alt" id="ovX">Review game</button></div></div><div class="ov" id="ovPromo"><div class="box"><p>Promote to</p><div class="pp" id="pp"></div></div></div></div>
 <div class="player" id="pBot"><div class="pl"><span id="botName"></span><div class="lost" id="lostBot"></div></div><span class="clock" id="clkBot"></span></div>
 </div>
 <aside>
-<div class="card" id="cSetup"><h2>Choose your opponent</h2><div class="bots" id="bots"></div>
+<div class="card" id="cSetup"><h2>Choose your opponent</h2><div class="bots" id="bots"></div><p class="note">Ratings are estimates, tuned by search depth and bot-vs-bot tests. Top bots are limited by browser speed.</p>
 <div class="seg" id="side"><button data-c="w" class="on">Play white</button><button data-c="b">Play black</button></div><div class="seg"><select id="tc" aria-label="Time control"><option value="0">No clock</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></div><button class="start" id="startBtn">Start game</button></div>
 <div class="card" id="cStatus"><div id="status">Your move</div><div id="sub"></div></div>
 <div class="card" id="cMoves"><h2>Moves</h2><div class="nav"><button data-n="-999" aria-label="First move">⏮</button><button data-n="-1" aria-label="Previous move">◀</button><button data-n="1" aria-label="Next move">▶</button><button data-n="999" aria-label="Latest move">⏭</button></div><div id="moves"></div></div>
@@ -92,8 +94,8 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 </div>
 <script>
 const G=new Chess();
-const LV=[{e:400,n:"Rookie",d:1,r:.5,z:200,t:300},{e:800,n:"Casual",d:1,r:.2,z:90,t:400},{e:1200,n:"Club",d:2,r:.08,z:45,t:800},{e:1600,n:"Skilled",d:2,r:.02,z:15,t:1200},{e:2000,n:"Expert",d:3,r:0,z:6,t:2000},{e:2400,n:"Master",d:6,r:0,z:0,t:3000}];
-let lv=LV[1],me='w',flip=false,sel=null,targets=[],busy=false,last=null,over=false;
+const LV=[{e:300,n:"Pip",d:1,r:.7,z:400,t:200},{e:600,n:"Juno",d:1,r:.4,z:220,t:200},{e:900,n:"Milo",d:1,r:.16,z:110,t:300},{e:1200,n:"Ada",d:2,r:.08,z:50,t:600},{e:1400,n:"Rex",d:2,r:.02,z:18,t:900},{e:1600,n:"Vera",d:3,r:0,z:8,t:1500},{e:1800,n:"Orion",d:4,r:0,z:3,t:2500},{e:2000,n:"Sage",d:6,r:0,z:0,t:4000}];
+let lv=LV[3],me='w',flip=false,sel=null,targets=[],busy=false,last=null,over=false;
 const V={p:100,n:320,b:330,r:500,q:900,k:0},GL={p:'♟︎',n:'♞︎',b:'♝︎',r:'♜︎',q:'♛︎',k:'♚︎'};
 const $=id=>document.getElementById(id);
 
@@ -140,7 +142,7 @@ function pick(L=lv){
 }
 
 const ST={p:1,n:3,b:3,r:5,q:9},S0={p:8,n:2,b:2,r:2,q:1};
-let phase='setup',view=null,result=null,hintMv=null,tc=0,clk={w:0,b:0},tick=Date.now(),mute=false,pend=null,gid=0,AC;
+let arrows=[],marks=[],rd=null,phase='setup',view=null,result=null,hintMv=null,tc=0,clk={w:0,b:0},tick=Date.now(),mute=false,pend=null,gid=0,AC;
 function snap(){const h=G.history({verbose:true});if(view===null)return{T:G,h,m:null};const T=new Chess();for(let i=0;i<view;i++)T.move(h[i]);return{T,h,m:h[view-1]||null}}
 function fmt(ms){const s=Math.ceil(Math.max(0,ms)/1000);return(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function clocks(){const on=tc>0;['Top','Bot'].forEach(k=>{const c=(k==='Top')===flip?'w':'b',e=$('clk'+k);e.style.display=on?'':'none';e.textContent=fmt(clk[c]);e.closest('.player').classList.toggle('low',on&&!result&&clk[c]<20000)})}
@@ -177,7 +179,7 @@ function render(){
   const cs=mv.querySelector('.cur');mv.scrollTop=cs?cs.offsetTop-mv.offsetTop-mv.clientHeight/2:mv.scrollHeight;
   $('status').textContent=result||(view!==null?'Reviewing move '+view:G.turn()===me?'Your move':lv.n+' is thinking…');
   $('sub').textContent=!result&&T.in_check()?'Check':view!==null?'Press ⏭ to return to the game':'';
-  clocks();
+  clocks();drawOv();
 }
 function kingSq(T,c){const B=T.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=B[r][f];if(p&&p.type==='k'&&p.color===c)return'abcdefgh'[f]+(8-r)}}
 function beep(k){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
@@ -191,7 +193,7 @@ function tryMove(from,to,anim){
   if(!targets.some(m=>m.to===to&&m.promotion)){doMove(from,to,anim);return}
   pend={from,to,anim};$('pp').innerHTML=['q','r','b','n'].map(t=>`<button data-t="${t}" class="${me}">${GL[t]}</button>`).join('');$('ovPromo').classList.add('on');
 }
-function doMove(from,to,anim,promo='q'){const m=G.move({from,to,promotion:promo});last=m;sel=null;targets=[];hintMv=null;view=null;snd(m);endCheck();render();if(anim)slide(m);botTurn()}
+function doMove(from,to,anim,promo='q'){const m=G.move({from,to,promotion:promo});last=m;sel=null;targets=[];hintMv=null;view=null;arrows=[];marks=[];snd(m);endCheck();render();if(anim)slide(m);botTurn()}
 function slide(m){
   const mv=(f,t)=>{const a=document.querySelector(`[data-sq=${f}]`),b=document.querySelector(`[data-sq=${t}] .pc`);if(!a||!b)return;
     const ra=a.getBoundingClientRect(),rb=b.parentNode.getBoundingClientRect();b.style.zIndex=5;
@@ -236,13 +238,13 @@ function botTurn(){
   busy=true;$('think').textContent='thinking…';
   const t0=Date.now(),g=gid;
   setTimeout(()=>{const m=pick();const wait=Math.max(0,700+Math.random()*600-(Date.now()-t0));
-    setTimeout(()=>{if(g!==gid||over)return;const mv=m&&G.move(m);if(mv){last=mv;view=null;hintMv=null;snd(mv);endCheck()}busy=false;$('think').textContent='';render();if(mv&&!result)slide(mv)},wait)},60);
+    setTimeout(()=>{if(g!==gid||over)return;const mv=m&&G.move(m);if(mv){last=mv;view=null;hintMv=null;arrows=[];marks=[];snd(mv);endCheck()}busy=false;$('think').textContent='';render();if(mv&&!result)slide(mv)},wait)},60);
 }
 function ui(){const p=phase;
   $('cSetup').hidden=p!=='setup';['cStatus','cMoves','cBtns'].forEach(i=>$(i).hidden=p==='setup');
   $('newBtn').hidden=p!=='over';['undoBtn','hintBtn','resBtn'].forEach(i=>$(i).hidden=p!=='play')}
 function preview(){flip=me==='b';clk={w:tc*60000,b:tc*60000};ui();render()}
-function reset(){gid++;G.reset();sel=null;targets=[];last=null;over=false;busy=false;result=null;view=null;hintMv=null;pend=null;
+function reset(){arrows=[];marks=[];gid++;G.reset();sel=null;targets=[];last=null;over=false;busy=false;result=null;view=null;hintMv=null;pend=null;
   ['ovEnd','ovPromo'].forEach(i=>$(i).classList.remove('on'));$('think').textContent=''}
 function newGame(){reset();phase='setup';preview()}
 function startGame(){reset();G.header('Event','Checkmate vs bot','White',me==='w'?'You':lv.n+' ('+lv.e+')','Black',me==='b'?'You':lv.n+' ('+lv.e+')');
@@ -270,6 +272,24 @@ $('moves').onclick=e=>{const s=e.target.closest('span[data-p]');if(!s)return;con
 document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||pend)return;const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-999,ArrowDown:999}[e.key];if(k){nav(k);e.preventDefault()}});
 setInterval(()=>{const n=Date.now(),dt=n-tick;tick=n;if(!tc||over||!G.history().length)return;const c=G.turn();clk[c]-=dt;
   if(clk[c]<=0){clk[c]=0;finish(c===me?'You ran out of time':lv.n+' ran out of time');render();return}clocks()},250);
+function drawOv(prev){
+  const xy=n=>{const f='abcdefgh'.indexOf(n[0]),r=8-n[1];return[(flip?7-f:f)+.5,(flip?7-r:r)+.5]};let o='';
+  marks.forEach(n=>{const[x,y]=xy(n);o+=`<rect x="${x-.5}" y="${y-.5}" width="1" height="1" fill="#ff4d4d" opacity=".55"/>`});
+  (prev?arrows.concat([prev]):arrows).forEach(a=>{const[x1,y1]=xy(a.from),[x2,y2]=xy(a.to),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,hx=x2-ux*.34,hy=y2-uy*.34;
+    o+=`<g fill="#3ec5b0" stroke="#3ec5b0" opacity=".8"><line x1="${x1+ux*.2}" y1="${y1+uy*.2}" x2="${hx}" y2="${hy}" stroke-width=".16" stroke-linecap="round"/><polygon stroke="none" points="${x2},${y2} ${hx-uy*.24},${hy+ux*.24} ${hx+uy*.24},${hy-ux*.24}"/></g>`});
+  $('arr').innerHTML=o}
+const sqAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),q=el&&el.closest('.sq');return q?q.dataset.sq:null};
+$('board').addEventListener('contextmenu',e=>e.preventDefault());
+$('board').addEventListener('pointerdown',e=>{
+  if(e.button===2){const q=e.target.closest('.sq');if(q)rd=q.dataset.sq;e.preventDefault();return}
+  if(e.button===0&&(arrows.length||marks.length)){arrows=[];marks=[];drawOv()}
+});
+document.addEventListener('pointermove',e=>{if(!rd)return;const n=sqAt(e);drawOv(n&&n!==rd?{from:rd,to:n}:null)});
+document.addEventListener('pointerup',e=>{
+  if(e.button!==2||!rd)return;const f=rd,n=sqAt(e);rd=null;if(!n){drawOv();return}
+  if(n===f){const i=marks.indexOf(f);i<0?marks.push(f):marks.splice(i,1)}
+  else{const i=arrows.findIndex(a=>a.from===f&&a.to===n);i<0?arrows.push({from:f,to:n}):arrows.splice(i,1)}
+  drawOv()});
 newGame();
 </script>
 </body>
