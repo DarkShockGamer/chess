@@ -275,8 +275,13 @@ setInterval(()=>{const n=Date.now(),dt=n-tick;tick=n;if(!tc||over||!G.history().
 function drawOv(prev){
   const xy=n=>{const f='abcdefgh'.indexOf(n[0]),r=8-n[1];return[(flip?7-f:f)+.5,(flip?7-r:r)+.5]};let o='';
   marks.forEach(n=>{const[x,y]=xy(n);o+=`<rect x="${x-.5}" y="${y-.5}" width="1" height="1" fill="#ff4d4d" opacity=".55"/>`});
-  (prev?arrows.concat([prev]):arrows).forEach(a=>{const[x1,y1]=xy(a.from),[x2,y2]=xy(a.to),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,hx=x2-ux*.34,hy=y2-uy*.34;
-    o+=`<g fill="#3ec5b0" stroke="#3ec5b0" opacity=".8"><line x1="${x1+ux*.2}" y1="${y1+uy*.2}" x2="${hx}" y2="${hy}" stroke-width=".16" stroke-linecap="round"/><polygon stroke="none" points="${x2},${y2} ${hx-uy*.24},${hy+ux*.24} ${hx+uy*.24},${hy-ux*.24}"/></g>`});
+  (prev?arrows.concat([prev]):arrows).forEach(a=>{
+    const[x1,y1]=xy(a.from),[x2,y2]=xy(a.to),dx=x2-x1,dy=y2-y1,k=Math.abs(dx)*Math.abs(dy)===2;
+    let cx=x2,cy=y2,ux,uy;
+    if(k){if(Math.abs(dx)===2){cx=x2;cy=y1}else{cx=x1;cy=y2}ux=Math.sign(x2-cx);uy=Math.sign(y2-cy)}
+    else{const L=Math.hypot(dx,dy);ux=dx/L;uy=dy/L}
+    const sx=k?Math.sign(cx-x1):ux,sy=k?Math.sign(cy-y1):uy,hx=x2-ux*.34,hy=y2-uy*.34;
+    o+=`<g fill="#3ec5b0" stroke="#3ec5b0" opacity=".8"><polyline fill="none" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round" points="${x1+sx*.2},${y1+sy*.2} ${k?cx+','+cy+' ':''}${hx},${hy}"/><polygon stroke="none" points="${x2},${y2} ${hx-uy*.24},${hy+ux*.24} ${hx+uy*.24},${hy-ux*.24}"/></g>`});
   $('arr').innerHTML=o}
 const sqAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),q=el&&el.closest('.sq');return q?q.dataset.sq:null};
 $('board').addEventListener('contextmenu',e=>e.preventDefault());
