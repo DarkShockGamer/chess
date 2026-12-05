@@ -15,6 +15,10 @@ Play chess against bots from about 150 to 1600 Elo, right in your browser. Dark 
 - **Game review:** after a game, press **Review game** to analyze it. Every move is rated Best, Good, Inaccuracy, Mistake or Blunder, with an explanation, a better-move arrow, accuracy scores for both sides and an evaluation graph
 - **Move list navigation** with the on-screen buttons or the arrow keys
 - **Copy PGN** to paste the game into other chess tools
+- **Opening names** shown as you play (Ruy Lopez, Sicilian, London System and more)
+- **Increment time controls** (3 | 2, 5 | 3, 10 | 5, 15 | 10) as well as plain clocks
+- **Draw offers** (the bot accepts when the position is roughly even) and a **resign confirmation** so you can't resign by accident
+- **Saves your settings and your game in progress**, so a refresh doesn't lose anything
 - **Sound effects** with an on/off toggle
 
 ## The bots
@@ -64,6 +68,7 @@ You can also open `index.html` directly in a browser to play locally, as long as
 ## Limitations
 
 - The engine looks only a few moves ahead. Game review is best at spotting tactics such as hanging pieces and missed captures, and can miss long-term plans.
-- Pawns promote through a picker, but there is no draw-offer feature, and draws are only detected automatically (stalemate, repetition, 50-move rule, insufficient material).
+- Draws are detected automatically (stalemate, repetition, 50-move rule, insufficient material). The bot accepts a draw offer only after move 10 and when it is not clearly better.
 - An internet connection is needed on first load to fetch chess.js and the font.
-- Settings are not saved between visits.
+- Settings and your game in progress are saved in your browser's local storage, so they are per browser and device.
+- While a bot is thinking the page is briefly busy, so you can't draw arrows during its longest searches.
