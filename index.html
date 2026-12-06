@@ -138,6 +138,21 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 .pv{display:flex;gap:6px;font-size:30px;line-height:1;height:44px;align-items:center}.pv .w{color:#fff}.pv .b{color:#14161d;-webkit-text-stroke:.7px #aab4cf}
 .bprev{display:grid;grid-template-columns:repeat(4,1fr);width:100%;aspect-ratio:2/1;border-radius:8px;overflow:hidden;background:var(--bbg,none)}
 .bprev i.l{background:var(--lt)}.bprev i.d{background:var(--dk)}
+.tabs{display:flex;gap:6px;background:#232734;padding:4px;border-radius:12px;margin-bottom:14px}
+.tabs button{flex:1;padding:9px;border:0;border-radius:9px;background:none;color:var(--mute);font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#12141a}
+.lsum{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.lbar{height:6px;background:#2a2f3c;border-radius:3px;overflow:hidden;margin-bottom:12px}.lbar i{display:block;height:100%;background:var(--accent)}
+.les{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:#232734;color:var(--text);font:inherit;cursor:pointer}
+.les:disabled{opacity:.45;cursor:not-allowed}.les.done{border-color:#3d5a4a}
+.ln{width:30px;height:30px;border-radius:50%;background:#2a3050;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}.les.done .ln{background:#2f6b4f}
+.lt{flex:1;min-width:0}.lt b{display:block;font-size:14px}.lt small{color:var(--mute);font-size:12px}.les em{font-style:normal;font-size:12px;color:var(--accent);font-weight:700}
+.lreset{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;cursor:pointer;margin-top:4px;text-decoration:underline}
+.lhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.lhd button{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0}.lhd small{color:var(--mute)}
+#lIntro{color:var(--mute);font-size:13px;line-height:1.45;margin:6px 0 12px}
+#lPrompt{font-weight:700;font-size:16px;line-height:1.4;margin-bottom:10px}
+.fb{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin-bottom:10px;background:#232734}.fb.ok{border-left:4px solid #6bd96b}.fb.bad{border-left:4px solid #ff6b6b}.fb.hint{border-left:4px solid #ffd166}
+#lFb:empty{display:none}
 </style>
 </head>
 <body>
@@ -150,7 +165,7 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 <div class="player" id="pBot"><div class="pl"><span id="botName"></span><div class="lost" id="lostBot"></div></div><span class="clock" id="clkBot"></span></div>
 </div>
 <aside>
-<div class="card" id="cSetup"><h2>Choose your opponent</h2><div class="bots" id="bots"></div><p class="note">Ratings are estimates, tuned by search depth and bot-vs-bot tests. The strongest bots are capped around 1600 because a browser can only search so deep.</p>
+<div class="card" id="cSetup"><div class="tabs" id="tabs"><button data-t="play" class="on">Play</button><button data-t="learn">Learn</button></div><div id="playSec"><h2>Choose your opponent</h2><div class="bots" id="bots"></div><p class="note">Ratings are estimates, tuned by search depth and bot-vs-bot tests. The strongest bots are capped around 1600 because a browser can only search so deep.</p>
 <div class="setrow"><button class="optbtn" id="optBtn" aria-expanded="false" aria-controls="opts"><span>⏱ <span id="optLbl">Options</span></span><i>▾</i></button><div class="sides" id="side"><button data-c="w" class="sd w on" aria-label="Play white" title="Play white"><span>♚︎</span></button><button data-c="r" class="sd r" aria-label="Random side" title="Random side"><span>?</span></button><button data-c="b" class="sd b" aria-label="Play black" title="Play black"><span>♚︎</span></button></div></div>
 <input type="hidden" id="tc" value="0">
 <div class="opts" id="opts" hidden><button data-tc="0" class="on">No Timer</button>
@@ -163,8 +178,9 @@ select{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);backg
 <label class="sw"><span>Opening names</span><input type="checkbox" data-k="opn" checked><i></i></label>
 <label class="sw"><span>Hint button</span><input type="checkbox" data-k="hint" checked><i></i></label>
 <label class="sw"><span>Takebacks</span><input type="checkbox" data-k="undo" checked><i></i></label></div>
-<button class="start" id="startBtn">Play</button></div>
+<button class="start" id="startBtn">Play</button></div><div id="learnSec" hidden><div id="lessons"></div></div></div>
 <div class="card" id="cStatus"><div id="status">Your move</div><div id="sub"></div></div>
+<div class="card" id="cLearn" hidden><div class="lhd"><button id="lBack">← Lessons</button><small id="lProg"></small></div><h2 id="lTitle"></h2><div id="lIntro"></div><div id="lPrompt"></div><div id="lFb"></div><div class="btns"><button id="lHint">Hint</button><button id="lReset">Retry</button><button class="go" id="lNext" hidden>Next puzzle</button></div></div>
 <div class="card" id="cRev" hidden><h2>Game review</h2><div id="anProg"></div><div id="anBody" hidden><div class="acc"><div><b id="accMe"></b><small>Your accuracy</small></div><div><b id="accBot"></b><small id="accBotN"></small></div></div><svg id="evg" viewBox="0 0 200 50" preserveAspectRatio="none" aria-label="Evaluation graph"></svg><div class="cnts" id="cnts"></div><div id="cmt"></div><p class="note">Analysis uses the built-in engine, searching a few moves ahead, so it is best at spotting tactics.</p></div></div>
 <div class="card" id="cMoves"><h2>Moves</h2><div class="nav"><button data-n="-999" aria-label="First move">⏮</button><button data-n="-1" aria-label="Previous move">◀</button><button data-n="1" aria-label="Next move">▶</button><button data-n="999" aria-label="Latest move">⏭</button></div><div id="moves"></div></div>
 <div class="btns" id="cBtns"><button class="go" id="newBtn">New game</button><button id="undoBtn">Undo move</button><button id="hintBtn">Hint</button><button id="flipBtn">Flip board</button><button id="resBtn">Resign</button><button id="drawBtn">Offer draw</button><button id="pgnBtn">Copy PGN</button><button id="sndBtn">Sound on</button></div>
@@ -272,10 +288,10 @@ function pick(L=lv){
   }catch(e){}
   while(EN.history().length>n0)EN.undo();QS=false;return best}
 const ST={p:1,n:3,b:3,r:5,q:9},S0={p:8,n:2,b:2,r:2,q:1};
-let pset='classic',bset='classic',sideCh='w',opt={dots:true,opn:true,hint:true,undo:true},EN=G,QS=false,an=null,anRun=false,arrows=[],marks=[],rd=null,phase='setup',view=null,result=null,hintMv=null,tc=0,inc=0,clk={w:0,b:0},tick=Date.now(),mute=false,pend=null,gid=0,AC;
+let tab='play',cur=null,stepFen='',LP={d:{},s:{}},pset='classic',bset='classic',sideCh='w',opt={dots:true,opn:true,hint:true,undo:true},EN=G,QS=false,an=null,anRun=false,arrows=[],marks=[],rd=null,phase='setup',view=null,result=null,hintMv=null,tc=0,inc=0,clk={w:0,b:0},tick=Date.now(),mute=false,pend=null,gid=0,AC;
 function snap(){const h=G.history({verbose:true});if(view===null)return{T:G,h,m:null};const T=new Chess();for(let i=0;i<view;i++)T.move(h[i]);return{T,h,m:h[view-1]||null}}
 function fmt(ms){const s=Math.ceil(Math.max(0,ms)/1000);return(s/60|0)+':'+String(s%60).padStart(2,'0')}
-function clocks(){const on=tc>0;['Top','Bot'].forEach(k=>{const c=(k==='Top')===flip?'w':'b',e=$('clk'+k);e.style.display=on?'':'none';e.textContent=fmt(clk[c]);e.closest('.player').classList.toggle('low',on&&!result&&clk[c]<20000)})}
+function clocks(){const on=tc>0&&phase!=='learn';['Top','Bot'].forEach(k=>{const c=(k==='Top')===flip?'w':'b',e=$('clk'+k);e.style.display=on?'':'none';e.textContent=fmt(clk[c]);e.closest('.player').classList.toggle('low',on&&!result&&clk[c]<20000)})}
 function render(){
   const{T,h,m}=snap(),B=T.board(),el=$('board');el.innerHTML='';
   const lm=view===null?last:m,chkSq=T.in_check()?kingSq(T,T.turn()):null;
@@ -299,7 +315,7 @@ function render(){
   B.flat().forEach(p=>{if(p&&p.type!=='k'){cnt[p.color][p.type]++;mat[p.color]+=ST[p.type]}});
   const side=c=>{let o='';for(const t of['p','n','b','r','q'])for(let i=Math.max(0,S0[t]-cnt[c][t]);i>0;i--)o+=`<span class="${c}">${pcHTML(t)}</span>`;
     return(o?'<small>Lost</small>'+o:'')+(mat[c]>mat[c==='w'?'b':'w']?`<b>+${mat[c]-mat[c==='w'?'b':'w']}</b>`:'')};
-  const tcol=flip?'w':'b',bcol=flip?'b':'w',nm=c=>c===me?'You':lv.n+' · '+lv.e;
+  const tcol=flip?'w':'b',bcol=flip?'b':'w',nm=c=>c===me?'You':phase==='learn'?'Coach':lv.n+' · '+lv.e;
   $('lostTop').innerHTML=side(tcol);$('lostBot').innerHTML=side(bcol);
   $('topName').textContent=nm(tcol);$('botName').textContent=nm(bcol);
   $('pTop').classList.toggle('act',phase==='play'&&!result&&G.turn()===tcol);$('pBot').classList.toggle('act',phase==='play'&&!result&&G.turn()===bcol);
@@ -326,7 +342,7 @@ function tryMove(from,to,anim){
 }
 function castleTo(from,n){const k=G.get(from),r=G.get(n);if(!k||!r||k.type!=='k'||r.type!=='r'||r.color!==k.color||from[1]!==n[1])return null;
   const t=(n[0]==='a'?'c':n[0]==='h'?'g':'')+n[1];return t.length===2&&targets.some(m=>m.to===t&&/[kq]/.test(m.flags))?t:null}
-function doMove(from,to,anim,promo='q'){const m=G.move({from,to,promotion:promo});if(tc)clk[m.color]+=inc*1000;last=m;sel=null;targets=[];hintMv=null;view=null;arrows=[];marks=[];snd(m);endCheck();saveGame();render();if(anim)slide(m);botTurn()}
+function doMove(from,to,anim,promo='q'){const m=G.move({from,to,promotion:promo});if(phase==='learn'){last=m;sel=null;targets=[];arrows=[];marks=[];snd(m);render();if(anim)slide(m);learnCheck(m);return}if(tc)clk[m.color]+=inc*1000;last=m;sel=null;targets=[];hintMv=null;view=null;arrows=[];marks=[];snd(m);endCheck();saveGame();render();if(anim)slide(m);botTurn()}
 function slide(m){
   const mv=(f,t)=>{const a=document.querySelector(`[data-sq=${f}]`),b=document.querySelector(`[data-sq=${t}] .pc`);if(!a||!b)return;
     const ra=a.getBoundingClientRect(),rb=b.parentNode.getBoundingClientRect();b.style.zIndex=5;
@@ -337,7 +353,7 @@ function slide(m){
 }
 let drag=null;
 $('board').addEventListener('pointerdown',e=>{
-  if(e.button>0||phase!=='play'||busy||over||view!==null||pend||G.turn()!==me)return;
+  if(e.button>0||(phase!=='play'&&phase!=='learn')||busy||over||view!==null||pend||G.turn()!==me)return;
   const el=e.target.closest('.sq');if(!el)return;
   const n=el.dataset.sq;
   if(sel){const t=castleTo(sel,n);if(t){tryMove(sel,t,true);return}}
@@ -375,7 +391,7 @@ function botTurn(){
     setTimeout(()=>{if(g!==gid||over)return;const mv=m&&G.move(m);if(mv){if(tc)clk[mv.color]+=inc*1000;last=mv;view=null;hintMv=null;arrows=[];marks=[];snd(mv);endCheck();saveGame()}busy=false;$('think').textContent='';render();if(mv&&!result)slide(mv)},wait)},60);
 }
 function ui(){const p=phase;
-  $('cSetup').hidden=p!=='setup';['cStatus','cMoves','cBtns'].forEach(i=>$(i).hidden=p==='setup');
+  $('cSetup').hidden=p!=='setup';$('cLearn').hidden=p!=='learn';['cStatus','cMoves','cBtns'].forEach(i=>$(i).hidden=p==='setup'||p==='learn');
   $('newBtn').hidden=p!=='over';['undoBtn','hintBtn','resBtn','drawBtn'].forEach(i=>$(i).hidden=p!=='play'||(i==='hintBtn'&&!opt.hint)||(i==='undoBtn'&&!opt.undo))}
 function preview(){if(sideCh==='r')me='w';syncTc();flip=me==='b';clk={w:tc*60000,b:tc*60000};sv();ui();render()}
 function reset(){clearSave();arrows=[];marks=[];an=null;anRun=false;gid++;G.reset();sel=null;targets=[];last=null;over=false;busy=false;result=null;view=null;hintMv=null;pend=null;
@@ -402,11 +418,11 @@ $('tc').onchange=()=>{setTc();preview()};$('startBtn').onclick=startGame;
 $('ovNew').onclick=newGame;$('ovX').onclick=analyze;
 $('pp').onclick=e=>{const b=e.target.closest('button');if(!b||!pend)return;const p=pend;pend=null;$('ovPromo').classList.remove('on');doMove(p.from,p.to,p.anim,b.dataset.t)};
 $('ovPromo').onclick=e=>{if(e.target.id==='ovPromo'){pend=null;$('ovPromo').classList.remove('on');render()}};
-function nav(d){const n=G.history().length,c=view===null?n:view,x=Math.max(0,Math.min(n,c+d));view=x===n?null:x;sel=null;targets=[];render()}
+function nav(d){if(phase==='learn')return;const n=G.history().length,c=view===null?n:view,x=Math.max(0,Math.min(n,c+d));view=x===n?null:x;sel=null;targets=[];render()}
 document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button');if(b)nav(+b.dataset.n)};
 $('moves').onclick=e=>{const s=e.target.closest('span[data-p]');if(!s)return;const p=+s.dataset.p;view=p===G.history().length?null:p;sel=null;targets=[];render()};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||pend)return;const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-999,ArrowDown:999}[e.key];if(k){nav(k);e.preventDefault()}});
-setInterval(()=>{const n=Date.now(),dt=n-tick;tick=n;if(!tc||over||!G.history().length)return;const c=G.turn();clk[c]-=dt;
+setInterval(()=>{const n=Date.now(),dt=n-tick;tick=n;if(!tc||over||phase!=='play'||!G.history().length)return;const c=G.turn();clk[c]-=dt;
   if(clk[c]<=0){clk[c]=0;finish(c===me?'You ran out of time':lv.n+' ran out of time');render();return}clocks()},250);
 function drawOv(prev){
   const xy=n=>{const f='abcdefgh'.indexOf(n[0]),r=8-n[1];return[(flip?7-f:f)+.5,(flip?7-r:r)+.5]};let o='';
@@ -530,6 +546,89 @@ $('gearBtn').onclick=()=>{$('setModal').hidden=false};
 $('setX').onclick=()=>{$('setModal').hidden=true};
 $('setModal').onclick=e=>{if(e.target.id==='setModal')$('setModal').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('setModal').hidden=true});
+const LESSONS=[
+{t:'Meet the pieces',d:'How every piece moves',x:'Each piece moves in its own way. Select a piece, then select a square it can reach.',z:[
+['4k3/8/8/8/8/8/8/R3K3 w - - 0 1','Rooks slide in straight lines. Move the rook up to a6.','to:a6','Rooks move along files (up and down) and ranks (side to side), as far as they like.','A rook can go any distance in a straight line until something blocks it.'],
+['4k3/8/8/8/8/8/8/2B1K3 w - - 0 1','Bishops move diagonally. Slide the bishop to g5.','to:g5','Follow the diagonal from c1 up and to the right.','Bishops stay on the same colour of square for the whole game.'],
+['4k3/8/8/8/8/8/8/1N2K3 w - - 0 1','Knights jump in an L-shape: two squares one way, then one to the side. Jump to c3.','to:c3','From b1, go up two squares and one to the right.','Knights are the only pieces that can jump over other pieces.'],
+['4k3/8/8/8/8/8/8/3QK3 w - - 0 1','The queen moves like a rook and a bishop combined. Move her to h5.','to:h5','Use the diagonal going up and to the right from d1.','The queen is your most powerful piece, so protect her.'],
+['4k3/8/8/8/8/8/8/4K3 w - - 0 1','The king moves one square in any direction. Step the king up to e2.','to:e2','Just one square straight up.','Keep your king safe. If it is trapped, the game is lost.'],
+['4k3/8/8/8/8/8/4P3/4K3 w - - 0 1','Pawns move forward. From their starting square they may go one or two squares. Push the pawn to e4.','to:e4','Two squares forward from e2.','Pawns capture diagonally, one square forward, and can never move backward.']]},
+{t:'Capturing',d:'Win material safely',x:'To capture, move onto an enemy piece. Before you do, always ask: is it protected?',z:[
+['4k3/8/8/3p4/8/4N3/8/4K3 w - - 0 1','Capture the pawn with your knight.','Nxd5','The knight on e3 can jump to d5.','Free material is great. Always look for pieces that nothing protects.'],
+['r3k3/8/8/8/8/8/8/R3K3 w - - 0 1','Capture the enemy rook.','Rxa8+','Rooks capture along straight lines. Look along the a-file.','Nothing protects the rook on a8, and capturing it also gives check.'],
+['4k3/3p3n/8/8/8/3Q4/8/4K3 w - - 0 1','Two captures are possible. Take the one that is safe.','Qxh7','One of the two pieces is protected by the king. Which one?','Qxd7+ loses the queen because the king takes back. Qxh7 wins a knight for free.']]},
+{t:'Checkmate in one',d:'End the game with one move',x:'Checkmate means the king is attacked and has no way out. Look for the move that ends the game.',z:[
+['6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1','Back-rank mate! Deliver checkmate in one move.','Ra8#','The black king is trapped behind its own pawns.','Its own pawns block the escape squares, so a rook on the back rank is mate.'],
+['7k/8/5K2/8/8/8/8/6Q1 w - - 0 1','Queen and king work together. Find the mate.','Qg7#','Put the queen next to the king where your own king protects her.','The queen on g7 is protected by your king, so Black cannot capture her.'],
+['k7/8/1K6/8/8/8/8/7R w - - 0 1','Use the rook to checkmate on the edge of the board.','Rh8#','Your king on b6 already covers the escape squares.','On the edge, a rook check along the back rank is mate when your king guards the squares next to it.'],
+['7k/R7/8/8/8/8/8/1R2K3 w - - 0 1','Two rooks make a ladder. Finish the job.','Rb8#','One rook cuts off the 7th rank, the other checks on the 8th.','This is called the ladder mate.'],
+['6rk/6pp/8/6N1/8/8/8/4K3 w - - 0 1','Knights can deliver mate too! Find it.','Nf7#','The black king is boxed in by its own pieces.','This is a smothered mate: the king cannot move because its own pieces fill every square.'],
+['r5k1/8/8/8/8/8/5PPP/6K1 b - - 0 1','Now you play Black. Checkmate the white king.','Ra1#','White’s king is trapped behind its own pawns.','The same back-rank idea works for either colour.']]},
+{t:'Opening principles',d:'Start every game well',x:'In the opening, fight for the centre, develop your knights and bishops, and castle to keep your king safe.',z:[
+['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','Fight for the centre. Move one of your centre pawns two squares.','e4/d4','The e- and d-pawns open lines for your bishops and queen.','Pawns in the centre control important squares and give your pieces room.'],
+['rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2','Develop a knight toward the centre.','Nf3/Nc3','Knights belong on c3 or f3 early on.','Develop knights before bishops, and avoid moving the same piece twice.'],
+['r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4','Castle to put your king in safety.','O-O','Move your king two squares toward the rook on h1.','Castling tucks the king away behind pawns and brings the rook into the game.']]},
+{t:'Forks',d:'Attack two pieces at once',x:'A fork is one piece attacking two enemy pieces at the same time. Your opponent can only save one.',z:[
+['3r3k/8/8/4N3/8/8/8/4K3 w - - 0 1','Fork the king and the rook with your knight.','Nf7+|Kg8|Nxd8','Look for a square from which the knight hits both h8 and d8.','The knight checks the king and attacks the rook, so you win the rook.'],
+['4k3/8/2r1n3/8/3P4/8/8/4K3 w - - 0 1','Pawns can fork too. Attack both black pieces with one pawn move.','d5','Push the pawn so it attacks both diagonals at once.','The pawn on d5 attacks the rook on c6 and the knight on e6.'],
+['6k1/8/8/8/r7/8/8/3Q2K1 w - - 0 1','Use the queen to fork the king and the rook.','Qb3+|Kg7|Qxa4','Find a check that also attacks the rook on a4.','The queen checks along one diagonal and attacks the rook along the other.']]},
+{t:'Pins and skewers',d:'Freeze or force enemy pieces',x:'A pin freezes a piece because moving it would expose something more valuable behind it. A skewer is the reverse: the valuable piece must move, and you win what is behind.',z:[
+['4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1','Pin the knight to the king.','Bb5','Attack the knight along the diagonal that leads to the king.','The knight cannot move without exposing its king, so it is pinned.'],
+['7r/8/8/7k/8/2K5/8/R7 w - - 0 1','Skewer the king and the rook with a check along the h-file.','Rh1+|Kg6|Rxh8','The king stands in front of its rook on the same file.','The king must step aside, and then the rook behind it is yours.']]},
+{t:'Mate in two',d:'Plan two moves ahead',x:'Think two moves ahead: the first move forces a reply, and the second move is checkmate.',z:[
+['7k/8/8/8/8/8/R7/1R2K3 w - - 0 1','Mate in two. Cut off the king with a rook first.','Rb7|Kg8|Ra8#','Put a rook on the 7th rank so the king cannot step down.','One rook cuts off a rank while the other delivers mate. This is the ladder.'],
+['k7/8/2K5/8/8/8/8/7Q w - - 0 1','Mate in two with a quiet move. Take the 7th rank away first.','Qh7|Kb8|Qb7#','Play the queen to the 7th rank so the king has only one move.','A quiet move that leaves the opponent one reply, followed by mate, is a key technique.'],
+['1r2k3/r7/8/8/8/8/8/7K b - - 0 1','Mate in two as Black. Cut off the white king.','Rb2|Kg1|Ra1#','Put a rook on the 2nd rank so the king cannot step up.','The same ladder idea works from the other side of the board.']]},
+{t:'Endgame skills',d:'Promote pawns, avoid stalemate',x:'Endgames reward technique. Promote your pawns and be careful never to stalemate the enemy king.',z:[
+['7k/4P3/8/8/8/8/8/K7 w - - 0 1','Promote your pawn. Choose a queen.','e8=Q+/e8=R+','Move the pawn onto the last rank, then pick the piece.','Reaching the last rank turns a pawn into a new piece, almost always a queen.'],
+['7k/5K2/6Q1/8/8/8/8/8 w - - 0 1','Careful! Many moves here are stalemate. Find checkmate.','Qg7#/Qg8#/Qh6#','Black has no legal moves right now, so a quiet move would be a draw. Give check.','Stalemate is a draw. Always make sure you either give mate or leave your opponent a legal move.']]}
+];
+
+function loadLP(){try{const o=JSON.parse(localStorage.getItem('chess-learn')||'null');if(o){LP.d=o.d||{};LP.s=o.s||{}}}catch(e){}}
+function saveLP(){try{localStorage.setItem('chess-learn',JSON.stringify(LP))}catch(e){}}
+const PZ=()=>LESSONS[cur.l].z[cur.p];
+function fb(t,k){$('lFb').textContent=t;$('lFb').className=t?'fb '+k:''}
+function drawLessons(){const n=LESSONS.length,done=LESSONS.filter((_,i)=>LP.d[i]).length;
+  $('lessons').innerHTML=`<p class="lsum">${done} of ${n} lessons complete</p><div class="lbar"><i style="width:${done/n*100}%"></i></div>`+
+  LESSONS.map((L,i)=>{const un=i===0||LP.d[i-1];return`<button class="les${LP.d[i]?' done':''}" data-i="${i}"${un?'':' disabled'}><span class="ln">${LP.d[i]?'✓':i+1}</span><span class="lt"><b>${L.t}</b><small>${L.d}</small></span><em>${LP.d[i]?(LP.s[i]||0)+'/'+L.z.length:un?'Start':'Locked'}</em></button>`}).join('')+'<button class="lreset" id="lRst">Reset progress</button>'}
+function showTab(){$('playSec').hidden=tab!=='play';$('learnSec').hidden=tab!=='learn';document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));if(tab==='learn')drawLessons()}
+function loadPuzzle(keep){const z=PZ(),L=LESSONS[cur.l];G.load(z[0]);me=G.turn();flip=me==='b';sel=null;targets=[];last=null;hintMv=null;view=null;over=false;busy=false;result=null;arrows=[];marks=[];
+  cur.st=0;cur.solved=false;cur.complete=false;if(!keep){cur.fails=0;cur.hints=0}stepFen=G.fen();
+  $('lTitle').textContent='Lesson '+(cur.l+1)+' · '+L.t;$('lIntro').textContent=L.x;$('lPrompt').textContent=z[1];$('lProg').textContent='Puzzle '+(cur.p+1)+' of '+L.z.length;
+  fb('','');$('lNext').hidden=true;$('lHint').hidden=false;$('lReset').hidden=false;ui();render()}
+function startLesson(i){gid++;cur={l:i,p:0,first:0,fails:0,hints:0,st:0};phase='learn';loadPuzzle()}
+function leaveLearn(){reset();phase='setup';tab='learn';me=sideCh==='r'?'w':sideCh;cur=null;preview();showTab()}
+function learnCheck(m){
+  const z=PZ(),alts=z[2].split('|')[cur.st].split('/');
+  if(!alts.some(a=>a.startsWith('to:')?m.to===a.slice(3):a===m.san))return lWrong();
+  cur.st++;const steps=z[2].split('|');
+  if(cur.st>=steps.length)return lSolved();
+  busy=true;fb('Good move! Keep going…','ok');
+  setTimeout(()=>{if(phase!=='learn'||!cur)return;const om=G.move(steps[cur.st]);last=om;cur.st++;stepFen=G.fen();busy=false;render();slide(om);if(cur.st>=steps.length)lSolved()},650)}
+function lWrong(){cur.fails++;busy=true;const g=gid;
+  fb(G.in_stalemate()?'That is stalemate, which is a draw! Always check that your opponent still has a legal move.':cur.fails>=2?PZ()[3]:'Not quite. Try again.','bad');
+  setTimeout(()=>{if(phase!=='learn'||g!==gid)return;G.load(stepFen);last=null;busy=false;sel=null;targets=[];render();if(cur.fails>=3)showAnswer()},1100)}
+function showAnswer(){const a=PZ()[2].split('|')[cur.st].split('/')[0];arrows=[];marks=[];
+  if(a.startsWith('to:'))marks=[a.slice(3)];else{const m=G.moves({verbose:true}).find(x=>x.san===a);if(m)arrows=[{from:m.from,to:m.to,c:'#6bd96b'}]}drawOv()}
+function lSolved(){busy=true;cur.solved=true;const z=PZ(),lastP=cur.p>=LESSONS[cur.l].z.length-1;
+  if(!cur.fails&&!cur.hints)cur.first++;
+  fb('Correct! '+z[4],'ok');$('lNext').hidden=false;$('lNext').textContent=lastP?'Finish lesson':'Next puzzle';beep('end')}
+function completeLesson(){const n=LESSONS[cur.l].z.length,nx=cur.l+1<LESSONS.length;LP.d[cur.l]=true;LP.s[cur.l]=Math.max(LP.s[cur.l]||0,cur.first);saveLP();
+  cur.complete=true;$('lPrompt').textContent='Lesson complete!';
+  fb('You solved '+cur.first+' of '+n+' puzzles on the first try. '+(nx?'Ready for the next lesson?':'You have finished every lesson. Now put it into practice with a game against Ada (1200)!'),'ok');
+  $('lNext').textContent=nx?'Next lesson':'Back to lessons';$('lHint').hidden=true;$('lReset').hidden=true}
+$('lNext').onclick=()=>{if(cur.complete){const i=cur.l+1;if(LESSONS[i])startLesson(i);else leaveLearn();return}
+  if(!cur.solved)return;if(cur.p>=LESSONS[cur.l].z.length-1){completeLesson();return}cur.p++;loadPuzzle()};
+$('lHint').onclick=()=>{if(!cur||cur.solved||busy)return;cur.hints++;
+  if(cur.hints===1)fb(PZ()[3],'hint');else{fb(PZ()[3],'hint');showAnswer()}};
+$('lReset').onclick=()=>{if(!cur||busy&&!cur.solved)return;loadPuzzle(true)};
+$('lBack').onclick=leaveLearn;
+let rst=0;$('lessons').onclick=e=>{
+  if(e.target.id==='lRst'){if(!rst){rst=1;e.target.textContent='Click again to confirm';setTimeout(()=>{rst=0;if($('lRst'))$('lRst').textContent='Reset progress'},3000)}else{rst=0;LP={d:{},s:{}};saveLP();drawLessons()}return}
+  const b=e.target.closest('.les');if(b&&!b.disabled)startLesson(+b.dataset.i)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;showTab()};
+loadLP();
 applySaved();look();if(!restore())newGame();
 </script>
 </body>
