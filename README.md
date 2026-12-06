@@ -6,9 +6,10 @@ Play chess against bots from about 150 to 1600 Elo, right in your browser. Dark 
 
 - **11 bots** with different skill levels and personalities (see below)
 - **Opening book:** bots from 450 up play real, common openings (Ruy Lopez, Italian, Sicilian, French, Caro-Kann, Queen's Gambit, Nimzo-Indian, King's Indian, London and more) before thinking on their own
-- **Click or drag** pieces to move, with legal-move hints, last-move and check highlights, and smooth move animations
-- **Pre-game setup:** choose your opponent, colour and time control, then press **Start game**. The setup panel disappears once the game begins
-- **Clocks:** no clock, 3, 5, 10 or 15 minutes
+- **Click or drag** pieces to move (castle by moving the king two squares, or by clicking or dropping the king on your rook), with legal-move hints, last-move and check highlights, and smooth move animations
+- **Pre-game setup:** pick a bot, choose White, Black or Random with the icon buttons, open **Options** for the time control and extra settings, then press **Play**. The setup panel disappears once the game begins
+- **Clocks:** no timer, or Bullet (1, 1 | 1, 2 | 1), Blitz (3 | 2, 5, 5 | 5) and Rapid (10, 15 | 10, 30, 10 | 5, 20, 60)
+- **Options:** switch sound, legal-move hints, opening names, the hint button and takebacks on or off
 - **Captured pieces and material count** for each player, with a +N badge for whoever is ahead
 - **Promotion picker**, **hint** button, **undo**, **resign** and **flip board**
 - **Right-click drawing:** drag to draw arrows (knight moves bend into an L-shape) and right-click a square to mark it red
@@ -16,7 +17,6 @@ Play chess against bots from about 150 to 1600 Elo, right in your browser. Dark 
 - **Move list navigation** with the on-screen buttons or the arrow keys
 - **Copy PGN** to paste the game into other chess tools
 - **Opening names** shown as you play (Ruy Lopez, Sicilian, London System and more)
-- **Increment time controls** (3 | 2, 5 | 3, 10 | 5, 15 | 10) as well as plain clocks
 - **Draw offers** (the bot accepts when the position is roughly even) and a **resign confirmation** so you can't resign by accident
 - **Saves your settings and your game in progress**, so a refresh doesn't lose anything
 - **Sound effects** with an on/off toggle
