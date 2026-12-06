@@ -1,5 +1,7 @@
 # Checkmate
 
+**Checkmate** is the name of the site, with its own logo (a toppled king with a mate symbol, and the wordmark) in the header and as the browser tab icon.
+
 Play chess against bots from about 150 to 1600 Elo, right in your browser. Dark theme, no build step, no backend. The whole site is a single `index.html`.
 
 ## Features
@@ -17,6 +19,7 @@ Play chess against bots from about 150 to 1600 Elo, right in your browser. Dark 
 - **Game review:** after a game, press **Review game** to analyze it. Every move is rated Best, Good, Inaccuracy, Mistake or Blunder, with an explanation, a better-move arrow, accuracy scores for both sides and an evaluation graph
 - **Move list navigation** with the on-screen buttons or the arrow keys
 - **Copy PGN** to paste the game into other chess tools
+- **Settings (gear icon, top right):** choose the piece style (Classic, Neo, Flat, Letters) and the board style (Classic, Wood, Glass, Marble). Choices are remembered
 - **Opening names** shown as you play (Ruy Lopez, Sicilian, London System and more)
 - **Draw offers** (the bot accepts when the position is roughly even) and a **resign confirmation** so you can't resign by accident
 - **Saves your settings and your game in progress**, so a refresh doesn't lose anything
