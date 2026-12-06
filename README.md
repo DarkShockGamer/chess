@@ -7,6 +7,7 @@ Play chess against bots from about 150 to 1600 Elo, right in your browser. Dark 
 - **11 bots** with different skill levels and personalities (see below)
 - **Opening book:** bots from 450 up play real, common openings (Ruy Lopez, Italian, Sicilian, French, Caro-Kann, Queen's Gambit, Nimzo-Indian, King's Indian, London and more) before thinking on their own
 - **Click or drag** pieces to move (castle by moving the king two squares, or by clicking or dropping the king on your rook), with legal-move hints, last-move and check highlights, and smooth move animations
+- **Board scales up on large screens** to fill the window height, with a wider sidebar on big monitors
 - **Pre-game setup:** pick a bot, choose White, Black or Random with the icon buttons, open **Options** for the time control and extra settings, then press **Play**. The setup panel disappears once the game begins
 - **Clocks:** no timer, or Bullet (1, 1 | 1, 2 | 1), Blitz (3 | 2, 5, 5 | 5) and Rapid (10, 15 | 10, 30, 10 | 5, 20, 60)
 - **Options:** switch sound, legal-move hints, opening names, the hint button and takebacks on or off
