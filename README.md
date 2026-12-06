@@ -6,6 +6,7 @@ Play chess against bots from about 150 to 1600 Elo, right in your browser. Dark 
 
 ## Features
 
+- **Learn mode (coach):** a step-by-step course that starts with how the pieces move and builds up through captures, checkmate in one, opening principles, forks, pins and skewers, mate in two and endgame skills, then advanced lessons on discovered attacks, sacrifices to force mate and quiet killer moves. Each lesson has interactive puzzles with hints and explanations, your progress is saved, and lessons unlock in order. Checkmate and win-material puzzles are checked by the rules of chess rather than one fixed answer, so every valid solution is accepted
 - **11 bots** with different skill levels and personalities (see below)
 - **Opening book:** bots from 450 up play real, common openings (Ruy Lopez, Italian, Sicilian, French, Caro-Kann, Queen's Gambit, Nimzo-Indian, King's Indian, London and more) before thinking on their own
 - **Click or drag** pieces to move (castle by moving the king two squares, or by clicking or dropping the king on your rook), with legal-move hints, last-move and check highlights, and smooth move animations
